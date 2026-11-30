@@ -1,3 +1,4 @@
+// Deprecated: use charm.land/huh/v2 instead.
 module github.com/charmbracelet/huh
 
 go 1.23.0

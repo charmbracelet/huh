@@ -1,5 +1,14 @@
 # Huh?
 
+> [!WARNING]
+>
+> This module path is deprecated and will not receive further updates. Use
+> [`charm.land/huh/v2`](https://pkg.go.dev/charm.land/huh/v2) instead:
+>
+> ```bash
+> go get charm.land/huh/v2@latest
+> ```
+
 <p>
   <img alt="Hey there! I’m Glenn!" title="Hey there! I’m Glenn!" src="https://stuff.charm.sh/huh/glenn.png" width="400" />
   <br><br>
