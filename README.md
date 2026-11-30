@@ -18,6 +18,15 @@ a first-class [accessible mode](#accessibility) for screen readers.
 
 The above example is running from a single Go program ([source](./examples/burger/main.go)).
 
+```bash
+go get charm.land/huh/v2@latest
+```
+
+> [!TIP]
+>
+> Upgrading from v1? Check out the [upgrade guide](./UPGRADE_GUIDE_V2.md), or
+> point your LLM at it and let it go to town.
+
 ## Tutorial
 
 Let’s build a form for ordering burgers. To start, we’ll import the library and
