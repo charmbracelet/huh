@@ -236,6 +236,8 @@ func (*MultiSelect[T]) Zoom() bool {
 func (m *MultiSelect[T]) Focus() tea.Cmd {
 	m.updateValue()
 	m.focused = true
+	m.updateViewportSize()
+	m.ensureCursorVisible()
 	return nil
 }
 
@@ -243,6 +245,7 @@ func (m *MultiSelect[T]) Focus() tea.Cmd {
 func (m *MultiSelect[T]) Blur() tea.Cmd {
 	m.updateValue()
 	m.focused = false
+	m.updateViewportSize()
 	return nil
 }
 
@@ -506,8 +509,11 @@ func (m *MultiSelect[T]) updateViewportSize() {
 		height = lipgloss.Height(v)
 	}
 	width := m.width
-	if m.width <= 0 {
+	if width <= 0 {
 		width = lipgloss.Width(v)
+	} else {
+		// Fit the viewport inside the field so styling does not wrap its rows.
+		width = max(0, width-m.activeStyles().Base.GetHorizontalFrameSize())
 	}
 
 	m.viewport.SetWidth(width)

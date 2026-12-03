@@ -698,6 +698,69 @@ func TestMultiSelect(t *testing.T) {
 	}
 }
 
+func TestMultiSelectLongOptionsStayVisible(t *testing.T) {
+	for _, width := range []int{24, 112} {
+		t.Run(fmt.Sprint(width), func(t *testing.T) {
+			options := make([]Option[string], 20)
+			for i := range options {
+				label := fmt.Sprintf("Choice-%02d", i+1)
+				options[i] = NewOption(label+" "+strings.Repeat("project notes for task list ", 4), label).Selected(true)
+			}
+			field := NewMultiSelect[string]().
+				Title("Choose options").
+				Description("Space toggles an option.").
+				Options(options...)
+			form := NewForm(NewGroup(field)).WithWidth(width)
+			form.Update(form.Init())
+			batchUpdate(form.Update(tea.WindowSizeMsg{Width: width + 8, Height: 12}))
+			for i, option := range options {
+				if i > 0 {
+					batchUpdate(form.Update(keypress('j')))
+				}
+				if got, ok := field.Hovered(); !ok || got != option.Value {
+					t.Fatalf("hovered option = %q, want %q", got, option.Value)
+				}
+				if view := viewModel(form); !strings.Contains(view, "> ✓ "+option.Value) {
+					t.Fatalf("hovered option %q missing from view:\n%s", option.Value, view)
+				}
+			}
+		})
+	}
+}
+
+func TestMultiSelectCurrentOptionVisibleOnRefocus(t *testing.T) {
+	options := make([]Option[int], 20)
+	for i := range options {
+		label := fmt.Sprintf("Row-%02d %s", i+1, strings.Repeat("project milestone progress ", 4))
+		options[i] = NewOption(label, i+1).Selected(true)
+	}
+	field := NewMultiSelect[int]().Title("Choose tasks").Description("Space switches the selected task.").Options(options...)
+	next := NewInput().Title("Confirm note")
+	form := NewForm(NewGroup(field, next)).WithShowHelp(false).WithWidth(17).WithTheme(ThemeFunc(func(dark bool) *Styles {
+		styles := ThemeBase(dark)
+		styles.Focused.Base = lipgloss.NewStyle().Border(lipgloss.NormalBorder(), false, true, false, true).PaddingRight(3)
+		styles.Blurred.Base = lipgloss.NewStyle().Border(lipgloss.DoubleBorder(), false, false, false, true)
+		return styles
+	}))
+	form = batchUpdate(form, form.Init()).(*Form)
+	batchUpdate(form.Update(tea.WindowSizeMsg{Width: 25, Height: 12}))
+	for range len(options) - 1 {
+		batchUpdate(form.Update(keypress('j')))
+	}
+	batchUpdate(form.Update(keypress(' ')))
+	if view := viewModel(form); !strings.Contains(view, "> [ ] Row-20") {
+		t.Fatalf("current option missing before leaving the field:\n%s", view)
+	}
+	batchUpdate(form.Update(codeKeypress(tea.KeyTab)))
+	if form.GetFocusedField() != next {
+		t.Fatal("Tab did not move focus to the next field")
+	}
+	batchUpdate(form.Update(tea.KeyPressMsg(tea.Key{Code: tea.KeyTab, Mod: tea.ModShift})))
+	if view := viewModel(form); !strings.Contains(view, "> [ ] Row-20") {
+		t.Fatalf("current option missing after returning to the field:\n%s", view)
+	}
+}
+
 func TestMultiSelectFiltering(t *testing.T) {
 	tests := []struct {
 		name      string
