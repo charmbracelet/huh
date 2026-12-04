@@ -817,6 +817,11 @@ func (s *Select[T]) WithKeyMap(k *KeyMap) Field {
 	s.keymap.Right.SetEnabled(s.inline)
 	s.keymap.Up.SetEnabled(!s.inline)
 	s.keymap.Down.SetEnabled(!s.inline)
+	// A form replaces the key map of its fields after they are built, so the
+	// filter bindings have to be applied here as well: a field constructed with
+	// Filtering(true) is already in filter mode and must expose the bindings for
+	// that mode (Esc leaves it) instead of the default ones.
+	s.setFiltering(s.filtering)
 	return s
 }
 
