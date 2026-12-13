@@ -125,7 +125,7 @@ input := huh.NewInput().
     Title("Name").
     WithAccessible(true)  // ❌ No longer exists
 
-select := huh.NewSelect[string]().
+country := huh.NewSelect[string]().
     Title("Country").
     Options(huh.NewOptions("US", "CA", "MX")...).
     WithAccessible(true)  // ❌ Removed
@@ -135,7 +135,7 @@ confirm := huh.NewConfirm().
     WithAccessible(true)  // ❌ Gone from all field types
 
 form := huh.NewForm(
-    huh.NewGroup(input, select, confirm),
+    huh.NewGroup(input, country, confirm),
 ).WithAccessible(true)
 ```
 
@@ -145,7 +145,7 @@ form := huh.NewForm(
 input := huh.NewInput().
     Title("Name")
 
-select := huh.NewSelect[string]().
+country := huh.NewSelect[string]().
     Title("Country").
     Options(huh.NewOptions("US", "CA", "MX")...)
 
@@ -153,7 +153,7 @@ confirm := huh.NewConfirm().
     Title("Continue?")
 
 form := huh.NewForm(
-    huh.NewGroup(input, select, confirm),
+    huh.NewGroup(input, country, confirm),
 ).WithAccessible(true)  // ✅ One setting for all fields
 ```
 
