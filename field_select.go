@@ -2,6 +2,7 @@ package huh
 
 import (
 	"cmp"
+	"errors"
 	"fmt"
 	"io"
 	"strings"
@@ -758,6 +759,10 @@ func (s *Select[T]) Run() error {
 
 // RunAccessible runs an accessible select field.
 func (s *Select[T]) RunAccessible(w io.Writer, r io.Reader) error {
+	if len(s.options.val) == 0 {
+		return errors.New("select has no options")
+	}
+
 	styles := s.activeStyles()
 	_, _ = fmt.Fprintln(w, styles.Title.
 		PaddingRight(1).
