@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -472,22 +474,30 @@ func (f *Form) GetString(key string) string {
 	return v
 }
 
-// GetInt returns a result as a int from the form.
+// GetInt returns a result as an int from the form, parsing string inputs if needed.
 func (f *Form) GetInt(key string) int {
-	v, ok := f.results[key].(int)
-	if !ok {
-		return 0
+	switch v := f.results[key].(type) {
+	case int:
+		return v
+	case string:
+		if n, err := strconv.Atoi(strings.TrimSpace(v)); err == nil {
+			return n
+		}
 	}
-	return v
+	return 0
 }
 
-// GetBool returns a result as a string from the form.
+// GetBool returns a result as a bool from the form, parsing string inputs if needed.
 func (f *Form) GetBool(key string) bool {
-	v, ok := f.results[key].(bool)
-	if !ok {
-		return false
+	switch v := f.results[key].(type) {
+	case bool:
+		return v
+	case string:
+		if b, err := strconv.ParseBool(strings.TrimSpace(v)); err == nil {
+			return b
+		}
 	}
-	return v
+	return false
 }
 
 // NextGroup moves the form to the next group.
