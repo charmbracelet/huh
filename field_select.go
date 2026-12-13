@@ -179,6 +179,7 @@ func (s *Select[T]) Options(options ...Option[T]) *Select[T] {
 	}
 	s.options.val = options
 	s.filteredOptions = options
+	s.selected = ordered.Clamp(s.selected, 0, len(options)-1)
 
 	s.selectOption()
 
