@@ -124,6 +124,7 @@ func (g *Group) WithWidth(width int) *Group {
 		field.WithWidth(width)
 		return true
 	})
+	g.buildView()
 	return g
 }
 
@@ -139,6 +140,7 @@ func (g *Group) WithHeight(height int) *Group {
 		}
 		return true
 	})
+	g.buildView()
 	return g
 }
 
