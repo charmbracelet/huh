@@ -19,6 +19,36 @@ import (
 
 const text = "Huh"
 
+func TestFormRendersAfterResizeWithoutUpdate(t *testing.T) {
+	t.Run("width", func(t *testing.T) {
+		form := NewForm(NewGroup(NewInput().
+			Title("Name").Description("As it should appear on the badge."))).
+			WithWidth(20).WithHeight(8).WithShowHelp(false)
+		form.Init()
+		before := ansi.Strip(form.View())
+
+		form.WithWidth(40)
+		after := ansi.Strip(form.View())
+		if strings.Contains(before, "As it should appear on the badge.") ||
+			!strings.Contains(after, "As it should appear on the badge.") {
+			t.Fatalf("description did not reflow after widening:\nbefore:\n%s\nafter:\n%s", before, after)
+		}
+	})
+
+	t.Run("height", func(t *testing.T) {
+		value := "first line\nsecond line\nthird line\nfourth line"
+		form := NewForm(NewGroup(NewText().Title("Notes").Lines(4).Value(&value))).
+			WithHeight(8).WithShowHelp(false)
+		form.Init()
+		form.WithHeight(3)
+		after := ansi.Strip(form.View())
+		form.Update(nil)
+		if updated := ansi.Strip(form.View()); after != updated {
+			t.Fatalf("view changed on a no-op after shrinking:\nafter resize:\n%s\nafter update:\n%s", after, updated)
+		}
+	})
+}
+
 var pretty = lipgloss.NewStyle().
 	Width(60).
 	Border(lipgloss.NormalBorder()).
