@@ -564,6 +564,14 @@ func (f *Form) Update(msg tea.Msg) (Model, tea.Cmd) {
 
 	group := f.selector.Selected()
 
+	if fm, ok := msg.(fieldMoveMsg); ok {
+		if group.selector.Empty() || group.selector.Selected() != fm.from {
+			// the field that asked for this move no longer has the focus.
+			return f, nil
+		}
+		msg = fm.move
+	}
+
 	switch msg := msg.(type) {
 	case tea.BackgroundColorMsg:
 		f.hasDarkBg = msg.IsDark()

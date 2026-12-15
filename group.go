@@ -185,6 +185,37 @@ type nextFieldMsg struct{}
 // different key bindings or events to trigger group progression.
 type prevFieldMsg struct{}
 
+// fieldMoveMsg wraps a nextFieldMsg or prevFieldMsg that a field returned in
+// response to a key or paste. Input can be read before an earlier move has been
+// applied, so the same field can answer twice. The form drops the move when
+// from no longer has the focus, so the focus cannot skip a field.
+type fieldMoveMsg struct {
+	move tea.Msg
+	from Field
+}
+
+// stampFieldMoves wraps cmd so that any field move it produces is tagged with
+// the field it came from. Batches are wrapped one command at a time.
+func stampFieldMoves(cmd tea.Cmd, from Field) tea.Cmd {
+	if cmd == nil {
+		return nil
+	}
+	return func() tea.Msg {
+		switch msg := cmd().(type) {
+		case nextFieldMsg, prevFieldMsg:
+			return fieldMoveMsg{move: msg, from: from}
+		case tea.BatchMsg:
+			batch := make(tea.BatchMsg, len(msg))
+			for i, c := range msg {
+				batch[i] = stampFieldMoves(c, from)
+			}
+			return batch
+		default:
+			return msg
+		}
+	}
+}
+
 // NextField is the command to move to the next field.
 func NextField() tea.Msg {
 	return nextFieldMsg{}
@@ -279,6 +310,12 @@ func (g *Group) Update(msg tea.Msg) (Model, tea.Cmd) {
 		if g.selector.Index() == i {
 			m, cmd := field.Update(msg)
 			g.selector.Set(i, m.(Field))
+			switch msg.(type) {
+			case tea.KeyPressMsg, tea.PasteMsg:
+				// the field move this input asks for must only apply while
+				// this field still has the focus (see fieldMoveMsg).
+				cmd = stampFieldMoves(cmd, m.(Field))
+			}
 			cmds = append(cmds, cmd)
 		}
 		m, cmd := field.Update(updateFieldMsg{})
