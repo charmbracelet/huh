@@ -549,14 +549,11 @@ func (m *MultiSelect[T]) updateValue() {
 }
 
 func (m *MultiSelect[T]) activeStyles() *FieldStyles {
-	theme := m.theme
-	if theme == nil {
-		theme = ThemeFunc(ThemeCharm)
-	}
+	styles := resolveTheme(m.theme, m.hasDarkBg)
 	if m.focused {
-		return &theme.Theme(m.hasDarkBg).Focused
+		return &styles.Focused
 	}
-	return &theme.Theme(m.hasDarkBg).Blurred
+	return &styles.Blurred
 }
 
 func (m *MultiSelect[T]) titleView() string {

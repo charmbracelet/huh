@@ -678,10 +678,7 @@ func (f *Form) isGroupHidden(group *Group) bool {
 }
 
 func (f *Form) getTheme() *Styles {
-	if f.theme != nil {
-		return f.theme.Theme(f.hasDarkBg)
-	}
-	return ThemeCharm(f.hasDarkBg)
+	return resolveTheme(f.theme, f.hasDarkBg)
 }
 
 func (f *Form) styles() FormStyles {

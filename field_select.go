@@ -558,14 +558,11 @@ func (s *Select[T]) updateViewportSize() {
 }
 
 func (s *Select[T]) activeStyles() *FieldStyles {
-	theme := s.theme
-	if theme == nil {
-		theme = ThemeFunc(ThemeCharm)
-	}
+	styles := resolveTheme(s.theme, s.hasDarkBg)
 	if s.focused {
-		return &theme.Theme(s.hasDarkBg).Focused
+		return &styles.Focused
 	}
-	return &theme.Theme(s.hasDarkBg).Blurred
+	return &styles.Blurred
 }
 
 func (s *Select[T]) titleView() string {

@@ -223,14 +223,11 @@ func (c *Confirm) Update(msg tea.Msg) (Model, tea.Cmd) {
 }
 
 func (c *Confirm) activeStyles() *FieldStyles {
-	theme := c.theme
-	if theme == nil {
-		theme = ThemeFunc(ThemeCharm)
-	}
+	styles := resolveTheme(c.theme, c.hasDarkBg)
 	if c.focused {
-		return &theme.Theme(c.hasDarkBg).Focused
+		return &styles.Focused
 	}
-	return &theme.Theme(c.hasDarkBg).Blurred
+	return &styles.Blurred
 }
 
 // View renders the confirm field.

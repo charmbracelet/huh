@@ -366,14 +366,11 @@ func (i *Input) Update(msg tea.Msg) (Model, tea.Cmd) {
 }
 
 func (i *Input) activeStyles() *FieldStyles {
-	theme := i.theme
-	if theme == nil {
-		theme = ThemeFunc(ThemeCharm)
-	}
+	styles := resolveTheme(i.theme, i.hasDarkBg)
 	if i.focused {
-		return &theme.Theme(i.hasDarkBg).Focused
+		return &styles.Focused
 	}
-	return &theme.Theme(i.hasDarkBg).Blurred
+	return &styles.Blurred
 }
 
 // View renders the input field.

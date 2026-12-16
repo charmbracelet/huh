@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"reflect"
 	"regexp"
 	"strings"
 	"testing"
@@ -1685,3 +1686,48 @@ func requireContains(tb testing.TB, s, subtr string) {
 }
 
 func viewModel(m Model) string { return ansi.Strip(m.View()) }
+
+func TestDefaultThemeReuse(t *testing.T) {
+	field := NewInput()
+	group := NewGroup(field)
+	form := NewForm(group)
+
+	for _, dark := range []bool{false, true, false} {
+		form.hasDarkBg, group.hasDarkBg, field.hasDarkBg = dark, dark, dark
+		styles := form.getTheme()
+		if styles != group.getTheme() || field.activeStyles() != &styles.Blurred {
+			t.Fatal("default theme should be shared by the form, group and field")
+		}
+		if !reflect.DeepEqual(styles, ThemeCharm(dark)) {
+			t.Fatalf("default styles changed for dark=%t", dark)
+		}
+	}
+
+	customCalls := 0
+	form.theme = ThemeFunc(func(dark bool) *Styles {
+		customCalls++
+		s := ThemeCharm(dark)
+		s.Form.Base = s.Form.Base.Padding(customCalls)
+		return s
+	})
+	first, second := form.getTheme(), form.getTheme()
+	if customCalls != 2 || first.Form.Base.GetPaddingTop() == second.Form.Base.GetPaddingTop() {
+		t.Fatal("an explicit theme should still be resolved on every call")
+	}
+}
+
+func BenchmarkDefaultThemeForm(b *testing.B) {
+	type unrelatedTick struct{}
+	f := NewForm(NewGroup(
+		NewInput().Title("Name"),
+		NewSelect[string]().Title("Environment").Options(NewOptions("staging", "production")...),
+		NewConfirm().Title("Continue?"),
+	))
+	f.Init()
+	b.ReportAllocs()
+	for b.Loop() {
+		model, _ := f.Update(unrelatedTick{})
+		f = model.(*Form)
+		_ = f.View()
+	}
+}

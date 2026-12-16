@@ -243,14 +243,11 @@ func (f *FilePicker) Update(msg tea.Msg) (Model, tea.Cmd) {
 }
 
 func (f *FilePicker) activeStyles() *FieldStyles {
-	theme := f.theme
-	if theme == nil {
-		theme = ThemeFunc(ThemeCharm)
-	}
+	styles := resolveTheme(f.theme, f.hasDarkBg)
 	if f.focused {
-		return &theme.Theme(f.hasDarkBg).Focused
+		return &styles.Focused
 	}
-	return &theme.Theme(f.hasDarkBg).Blurred
+	return &styles.Blurred
 }
 
 func (f *FilePicker) renderTitle() string {

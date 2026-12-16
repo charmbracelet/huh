@@ -363,14 +363,11 @@ func (t *Text) Update(msg tea.Msg) (Model, tea.Cmd) {
 }
 
 func (t *Text) activeStyles() *FieldStyles {
-	theme := t.theme
-	if theme == nil {
-		theme = ThemeFunc(ThemeCharm)
-	}
+	styles := resolveTheme(t.theme, t.hasDarkBg)
 	if t.focused {
-		return &theme.Theme(t.hasDarkBg).Focused
+		return &styles.Focused
 	}
-	return &theme.Theme(t.hasDarkBg).Blurred
+	return &styles.Blurred
 }
 
 // View renders the text field.

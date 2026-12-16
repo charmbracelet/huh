@@ -1,6 +1,8 @@
 package huh
 
 import (
+	"sync"
+
 	"charm.land/bubbles/v2/help"
 	"charm.land/lipgloss/v2"
 	catppuccin "github.com/catppuccin/go"
@@ -17,6 +19,23 @@ type ThemeFunc func(isDark bool) *Styles
 // Theme implements the Theme interface.
 func (f ThemeFunc) Theme(isDark bool) *Styles {
 	return f(isDark)
+}
+
+// The default styles are read-only and never exposed to callers. Explicit
+// themes still resolve on every call, and ThemeCharm still returns a fresh value.
+var (
+	defaultLightStyles = sync.OnceValue(func() *Styles { return ThemeCharm(false) })
+	defaultDarkStyles  = sync.OnceValue(func() *Styles { return ThemeCharm(true) })
+)
+
+func resolveTheme(theme Theme, isDark bool) *Styles {
+	if theme != nil {
+		return theme.Theme(isDark)
+	}
+	if isDark {
+		return defaultDarkStyles()
+	}
+	return defaultLightStyles()
 }
 
 // Styles is a collection of styles for components of the form.
