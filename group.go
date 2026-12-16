@@ -302,10 +302,7 @@ func (g *Group) Update(msg tea.Msg) (Model, tea.Cmd) {
 }
 
 func (g *Group) getTheme() *Styles {
-	if theme := g.theme; theme != nil {
-		return theme.Theme(g.hasDarkBg)
-	}
-	return ThemeFunc(ThemeCharm).Theme(g.hasDarkBg)
+	return resolveTheme(g.theme, g.hasDarkBg)
 }
 
 func (g *Group) styles() GroupStyles { return g.getTheme().Group }

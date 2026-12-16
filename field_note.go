@@ -207,14 +207,11 @@ func (n *Note) Update(msg tea.Msg) (Model, tea.Cmd) {
 }
 
 func (n *Note) activeStyles() *FieldStyles {
-	theme := n.theme
-	if theme == nil {
-		theme = ThemeFunc(ThemeCharm)
-	}
+	styles := resolveTheme(n.theme, n.hasDarkBg)
 	if n.focused {
-		return &theme.Theme(n.hasDarkBg).Focused
+		return &styles.Focused
 	}
-	return &theme.Theme(n.hasDarkBg).Blurred
+	return &styles.Blurred
 }
 
 // View renders the note field.
