@@ -27,3 +27,17 @@ func TestSelectFilteringStartsInFilterMode(t *testing.T) {
 		t.Fatalf("GetValue() = %q after Esc and j, want %q", got, want)
 	}
 }
+
+func TestSelectWithKeyMapPreservesDisabledFilter(t *testing.T) {
+	k := NewDefaultKeyMap()
+	k.Select.Filter.SetEnabled(false)
+
+	s := NewSelect[string]().Options(NewOptions("one", "two")...)
+	NewForm(NewGroup(s)).WithKeyMap(k)
+	s.Focus()
+
+	s.Update(tea.KeyPressMsg(tea.Key{Text: "/", Code: '/', ShiftedCode: '/'}))
+	if s.GetFiltering() {
+		t.Fatalf("GetFiltering() = true after / with Filter disabled, want false")
+	}
+}

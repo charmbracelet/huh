@@ -820,8 +820,11 @@ func (s *Select[T]) WithKeyMap(k *KeyMap) Field {
 	// A form replaces the key map of its fields after they are built, so the
 	// filter bindings have to be applied here as well: a field constructed with
 	// Filtering(true) is already in filter mode and must expose the bindings for
-	// that mode (Esc leaves it) instead of the default ones.
-	s.setFiltering(s.filtering)
+	// that mode (Esc leaves it) instead of the default ones. When not filtering,
+	// preserve the caller's filter bindings (e.g. a disabled Filter key).
+	if s.filtering {
+		s.setFiltering(true)
+	}
 	return s
 }
 
