@@ -361,6 +361,9 @@ if err != nil {
 
 <img width="600" src="https://vhs.charm.sh/vhs-6FRmBjNi2aiRb4INPXwIjo.gif" alt="Country / State form with dynamic inputs running.">
 
+Use a separate group with `WithHideFunc` to show an input only when a user
+selects **Other**. See the [installation path example](./examples/install-path/main.go).
+
 ## Bonus: Spinner
 
 `huh?` ships with a standalone spinner package. It’s useful for indicating
