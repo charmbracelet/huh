@@ -141,7 +141,7 @@ func ThemeCharm(isDark bool) *Styles {
 	lightDark := lipgloss.LightDark(isDark)
 
 	var (
-		normalFg = lightDark(lipgloss.Color("252"), lipgloss.Color("235"))
+		normalFg = lightDark(lipgloss.Color("235"), lipgloss.Color("252"))
 		indigo   = lightDark(lipgloss.Color("#5A56E0"), lipgloss.Color("#7571F9"))
 		cream    = lightDark(lipgloss.Color("#FFFDF5"), lipgloss.Color("#FFFDF5"))
 		fuchsia  = lipgloss.Color("#F780E2")
