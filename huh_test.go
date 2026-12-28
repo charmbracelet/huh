@@ -766,6 +766,45 @@ func TestSelectFilteringShowsMatchesAboveTheCursor(t *testing.T) {
 	}
 }
 
+func TestSelectEmptyFilterNavigation(t *testing.T) {
+	for _, tt := range []struct {
+		name   string
+		move   tea.KeyPressMsg
+		inline bool
+	}{
+		{"up", codeKeypress(tea.KeyUp), false},
+		{"half page down", tea.KeyPressMsg(tea.Key{Mod: tea.ModCtrl, Code: 'd'}), false},
+		{"left inline", codeKeypress(tea.KeyLeft), true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			field := NewSelect[string]().Title("Choose").Options(NewOptions("Red", "Blue")...).Inline(tt.inline)
+			f := NewForm(NewGroup(field))
+			f.Update(f.Init())
+			typeText(f, "/bb")
+			f.Update(tt.move)
+			if _, ok := field.Hovered(); ok {
+				t.Fatal("expected no match")
+			}
+
+			_, cmd := f.Update(codeKeypress(tea.KeyEnter))
+			doAllUpdates(f, cmd)
+			if f.State != StateNormal {
+				t.Fatalf("submitted a hidden option: %v", field.GetValue())
+			}
+
+			f.Update(codeKeypress(tea.KeyBackspace))
+			if got, ok := field.Hovered(); !ok || got != "Blue" {
+				t.Fatalf("expected Blue after editing the filter, got %q, %v", got, ok)
+			}
+			_, cmd = f.Update(codeKeypress(tea.KeyEnter))
+			doAllUpdates(f, cmd)
+			if f.State != StateCompleted || field.GetValue() != "Blue" {
+				t.Fatalf("expected to submit Blue, got state %v, value %v", f.State, field.GetValue())
+			}
+		})
+	}
+}
+
 func TestSelectPageNavigation(t *testing.T) {
 	opts := NewOptions(
 		"Qux",

@@ -413,6 +413,9 @@ func (s *Select[T]) Update(msg tea.Msg) (Model, tea.Cmd) {
 			s.setFiltering(false)
 		case key.Matches(msg, s.keymap.ClearFilter):
 			s.clearFilter()
+		case s.filtering && len(s.filteredOptions) == 0:
+			// Skip navigation and submission, but still apply filter edits below.
+			break
 		case key.Matches(msg, s.keymap.Up, s.keymap.Left):
 			// When filtering we should ignore j/k keybindings
 			//
