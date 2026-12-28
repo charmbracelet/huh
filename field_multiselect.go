@@ -802,6 +802,14 @@ func (m *MultiSelect[T]) WithKeyMap(k *KeyMap) Field {
 		m.keymap.Filter.SetEnabled(false)
 		m.keymap.ClearFilter.SetEnabled(false)
 		m.keymap.SetFilter.SetEnabled(false)
+	} else if m.filtering {
+		// A form replaces the key map of its fields after they are built, so
+		// the filter bindings have to be applied here as well: a field
+		// constructed with Filtering(true) is already in filter mode and must
+		// expose the bindings for that mode (Esc leaves it) instead of the
+		// default ones. When not filtering, preserve the caller's filter
+		// bindings (e.g. a disabled Filter key).
+		m.setFilter(true)
 	}
 	return m
 }
