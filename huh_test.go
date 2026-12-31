@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -1685,3 +1686,23 @@ func requireContains(tb testing.TB, s, subtr string) {
 }
 
 func viewModel(m Model) string { return ansi.Strip(m.View()) }
+
+func TestTextEditorCreateTempError(t *testing.T) {
+	missingDir := filepath.Join(t.TempDir(), "nonexistent", "dir")
+	t.Setenv("TMPDIR", missingDir)
+	t.Setenv("TMP", missingDir)
+	t.Setenv("TEMP", missingDir)
+
+	field := NewText()
+	field.WithKeyMap(NewDefaultKeyMap())
+	field.Focus()
+
+	msg := tea.KeyPressMsg(tea.Key{Code: 'e', Mod: tea.ModCtrl})
+	_, cmd := field.Update(msg)
+	if cmd != nil {
+		t.Fatalf("expected nil cmd when os.CreateTemp fails, got non-nil")
+	}
+	if field.Error() == nil {
+		t.Fatalf("expected error to be set when os.CreateTemp fails")
+	}
+}
