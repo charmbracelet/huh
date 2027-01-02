@@ -741,6 +741,89 @@ func TestMultiSelectFiltering(t *testing.T) {
 	})
 }
 
+func TestMultiSelectFilteringCustomNavigationKeys(t *testing.T) {
+	t.Run("custom printable down key", func(t *testing.T) {
+		km := NewDefaultKeyMap()
+		km.MultiSelect.Down.SetKeys("down", "a", "ctrl+n")
+		m := NewMultiSelect[string]().Options(NewOptions("alpha", "bravo", "charlie")...)
+		m.WithKeyMap(km)
+		m.Filtering(true)
+
+		_, _ = m.Update(keypress('a'))
+		if got, ok := m.Hovered(); !ok || got != "alpha" {
+			t.Fatalf("after 'a': hovered = (%q, %v), want (%q, true)", got, ok, "alpha")
+		}
+		if got := m.filter.Value(); got != "a" {
+			t.Fatalf("filter = %q, want %q", got, "a")
+		}
+
+		// Non-printable navigation bindings must continue to move the cursor.
+		_, _ = m.Update(codeKeypress(tea.KeyDown))
+		if got, ok := m.Hovered(); !ok || got != "bravo" {
+			t.Fatalf("after down: hovered = (%q, %v), want (%q, true)", got, ok, "bravo")
+		}
+		_, _ = m.Update(tea.KeyPressMsg(tea.Key{Code: 'n', Mod: tea.ModCtrl}))
+		if got, ok := m.Hovered(); !ok || got != "charlie" {
+			t.Fatalf("after ctrl+n: hovered = (%q, %v), want (%q, true)", got, ok, "charlie")
+		}
+	})
+
+	t.Run("custom printable up key", func(t *testing.T) {
+		km := NewDefaultKeyMap()
+		km.MultiSelect.Up.SetKeys("up", "b", "ctrl+p")
+		m := NewMultiSelect[string]().Options(NewOptions("ab1", "ab2", "ab3")...)
+		m.WithKeyMap(km)
+		m.Filtering(true)
+
+		_, _ = m.Update(codeKeypress(tea.KeyDown))
+		_, _ = m.Update(keypress('b'))
+		if got, ok := m.Hovered(); !ok || got != "ab2" {
+			t.Fatalf("after 'b': hovered = (%q, %v), want (%q, true)", got, ok, "ab2")
+		}
+		if got := m.filter.Value(); got != "b" {
+			t.Fatalf("filter = %q, want %q", got, "b")
+		}
+
+		_, _ = m.Update(codeKeypress(tea.KeyUp))
+		if got, ok := m.Hovered(); !ok || got != "ab1" {
+			t.Fatalf("after up: hovered = (%q, %v), want (%q, true)", got, ok, "ab1")
+		}
+		_, _ = m.Update(codeKeypress(tea.KeyDown))
+		_, _ = m.Update(tea.KeyPressMsg(tea.Key{Code: 'p', Mod: tea.ModCtrl}))
+		if got, ok := m.Hovered(); !ok || got != "ab1" {
+			t.Fatalf("after ctrl+p: hovered = (%q, %v), want (%q, true)", got, ok, "ab1")
+		}
+	})
+
+	t.Run("default j and k while filtering", func(t *testing.T) {
+		m := NewMultiSelect[string]().Options(NewOptions("jko1", "jko2", "jko3")...)
+		m.WithKeyMap(NewDefaultKeyMap())
+		m.Filtering(true)
+
+		_, _ = m.Update(codeKeypress(tea.KeyDown))
+		_, _ = m.Update(keypress('j'))
+		_, _ = m.Update(keypress('k'))
+		if got, ok := m.Hovered(); !ok || got != "jko2" {
+			t.Fatalf("hovered = (%q, %v), want (%q, true)", got, ok, "jko2")
+		}
+		if got := m.filter.Value(); got != "jk" {
+			t.Fatalf("filter = %q, want %q", got, "jk")
+		}
+	})
+
+	t.Run("custom printable down key moves cursor when not filtering", func(t *testing.T) {
+		km := NewDefaultKeyMap()
+		km.MultiSelect.Down.SetKeys("down", "a", "ctrl+n")
+		m := NewMultiSelect[string]().Options(NewOptions("alpha", "bravo")...)
+		m.WithKeyMap(km)
+
+		_, _ = m.Update(keypress('a'))
+		if got, ok := m.Hovered(); !ok || got != "bravo" {
+			t.Fatalf("hovered = (%q, %v), want (%q, true)", got, ok, "bravo")
+		}
+	})
+}
+
 func TestSelectFilteringShowsMatchesAboveTheCursor(t *testing.T) {
 	// Bar and Baz sit at opposite ends of the list, so filtering for "ba"
 	// while the cursor is at the bottom leaves Bar above the visible window.

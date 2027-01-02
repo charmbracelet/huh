@@ -370,6 +370,13 @@ func (m *MultiSelect[T]) Update(msg tea.Msg) (Model, tea.Cmd) {
 		}
 	case tea.KeyPressMsg:
 		m.err = nil
+		// While filtering, treat printable key events strictly as filter input
+		// rather than dispatching field key bindings.
+		if m.filtering && msg.Key().Text != "" {
+			m.updateFilteredOptions()
+			m.ensureCursorVisible()
+			break
+		}
 		switch {
 		case key.Matches(msg, m.keymap.Filter):
 			m.setFilter(true)
@@ -385,21 +392,9 @@ func (m *MultiSelect[T]) Update(msg tea.Msg) (Model, tea.Cmd) {
 			m.filteredOptions = m.options.val
 			m.setFilter(false)
 		case key.Matches(msg, m.keymap.Up):
-			//nolint:godox
-			// FIXME: should use keys in keymap
-			if m.filtering && msg.String() == "k" {
-				break
-			}
-
 			m.cursor = max(m.cursor-1, 0)
 			m.ensureCursorVisible()
 		case key.Matches(msg, m.keymap.Down):
-			//nolint:godox
-			// FIXME: should use keys in keymap
-			if m.filtering && msg.String() == "j" {
-				break
-			}
-
 			m.cursor = min(m.cursor+1, len(m.filteredOptions)-1)
 			m.ensureCursorVisible()
 		case key.Matches(msg, m.keymap.GotoTop):
@@ -471,23 +466,27 @@ func (m *MultiSelect[T]) Update(msg tea.Msg) (Model, tea.Cmd) {
 		}
 
 		if m.filtering {
-			m.filteredOptions = m.options.val
-			if m.filter.Value() != "" {
-				m.filteredOptions = nil
-				for _, option := range m.options.val {
-					if m.filterFunc(option.Key) {
-						m.filteredOptions = append(m.filteredOptions, option)
-					}
-				}
-			}
-			if len(m.filteredOptions) > 0 {
-				m.cursor = min(m.cursor, len(m.filteredOptions)-1)
-			}
+			m.updateFilteredOptions()
 		}
 		m.ensureCursorVisible()
 	}
 
 	return m, tea.Batch(cmds...)
+}
+
+func (m *MultiSelect[T]) updateFilteredOptions() {
+	m.filteredOptions = m.options.val
+	if m.filter.Value() != "" {
+		m.filteredOptions = nil
+		for _, option := range m.options.val {
+			if m.filterFunc(option.Key) {
+				m.filteredOptions = append(m.filteredOptions, option)
+			}
+		}
+	}
+	if len(m.filteredOptions) > 0 {
+		m.cursor = min(m.cursor, len(m.filteredOptions)-1)
+	}
 }
 
 // updateViewportSize updates the viewport size according to the Height setting
