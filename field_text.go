@@ -325,17 +325,27 @@ func (t *Text) Update(msg tea.Msg) (Model, tea.Cmd) {
 		switch {
 		case key.Matches(msg, t.keymap.Editor):
 			ext := strings.TrimPrefix(t.editorExtension, ".")
-			tmpFile, _ := os.CreateTemp(os.TempDir(), "*."+ext)
+			tmpFile, err := os.CreateTemp(os.TempDir(), "*."+ext)
+			if err != nil {
+				t.err = err
+				return t, nil
+			}
+			tmpPath := tmpFile.Name()
+			if err := tmpFile.Close(); err != nil {
+				_ = os.Remove(tmpPath)
+				t.err = err
+				return t, nil
+			}
 			//nolint:gosec
 			cmd := exec.CommandContext(
 				context.TODO(),
 				t.editorCmd,
-				append(t.editorArgs, tmpFile.Name())...,
+				append(t.editorArgs, tmpPath)...,
 			)
-			_ = os.WriteFile(tmpFile.Name(), []byte(t.textarea.Value()), 0o644) //nolint:mnd,gosec
+			_ = os.WriteFile(tmpPath, []byte(t.textarea.Value()), 0o644) //nolint:mnd,gosec
 			cmds = append(cmds, tea.ExecProcess(cmd, func(error) tea.Msg {
-				content, _ := os.ReadFile(tmpFile.Name())
-				_ = os.Remove(tmpFile.Name())
+				content, _ := os.ReadFile(tmpPath)
+				_ = os.Remove(tmpPath)
 				return updateValueMsg(content)
 			}))
 		case key.Matches(msg, t.keymap.Next, t.keymap.Submit):
