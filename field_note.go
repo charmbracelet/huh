@@ -310,9 +310,13 @@ func render(input string) string {
 	var escape bool
 
 	for _, char := range input {
-		if escape || codeblock {
+		if escape {
 			result.WriteRune(char)
 			escape = false
+			continue
+		}
+		if codeblock && char != '`' {
+			result.WriteRune(char)
 			continue
 		}
 		switch char {
