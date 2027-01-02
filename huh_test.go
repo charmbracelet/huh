@@ -455,6 +455,33 @@ func TestConfirm(t *testing.T) {
 	}
 }
 
+func TestConfirmHelp(t *testing.T) {
+	custom := NewDefaultKeyMap()
+	custom.Confirm.Accept.SetKeys("a")
+	custom.Confirm.Accept.SetHelp("a", "Yes")
+	custom.Confirm.Reject.SetKeys("r")
+	custom.Confirm.Reject.SetHelp("r", "No")
+
+	tests := []struct {
+		name   string
+		field  *Confirm
+		keymap *KeyMap
+		want   string
+	}{
+		{"Custom keys", NewConfirm(), custom, "a Yes • r No"},
+		{"Custom keys and labels", NewConfirm().Affirmative("Deploy").Negative("Cancel"), custom, "a Deploy • r Cancel"},
+		{"Default keys", NewConfirm(), NewDefaultKeyMap(), "y Yes • n No"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			f := NewForm(NewGroup(tc.field)).WithKeyMap(tc.keymap)
+			f.Update(f.Init())
+			requireContains(t, viewModel(f), tc.want)
+		})
+	}
+}
+
 func TestSelect(t *testing.T) {
 	field := NewSelect[string]().
 		Options(NewOptions(

@@ -273,13 +273,13 @@ func (c *Confirm) View() string {
 			affirmative = styles.BlurredButton.Render(c.affirmative)
 			negative = styles.FocusedButton.Render(c.negative)
 		}
-		c.keymap.Reject.SetHelp("n", c.negative)
+		c.keymap.Reject.SetHelp(c.keymap.Reject.Help().Key, c.negative)
 	} else {
 		affirmative = styles.FocusedButton.Render(c.affirmative)
 		c.keymap.Reject.SetEnabled(false)
 	}
 
-	c.keymap.Accept.SetHelp("y", c.affirmative)
+	c.keymap.Accept.SetHelp(c.keymap.Accept.Help().Key, c.affirmative)
 
 	buttonsRow := lipgloss.JoinHorizontal(c.buttonAlignment, affirmative, negative)
 
